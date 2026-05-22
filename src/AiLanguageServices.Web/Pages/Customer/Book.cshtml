@@ -1,0 +1,80 @@
+@page
+@model AiLanguageServices.Web.Pages.Customer.BookModel
+@{
+    ViewData["Title"] = "Book a Room";
+}
+
+<h2>🛎️ Book a Room</h2>
+<p class="text-muted">Reserve your stay at Grand Azure Language AI Hotel</p>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Guest Name</label>
+                            <input asp-for="Booking.GuestName" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input asp-for="Booking.Email" type="email" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Room Type</label>
+                            <select asp-for="Booking.RoomType" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option>Standard Room</option>
+                                <option>Deluxe Room</option>
+                                <option>Deluxe Suite</option>
+                                <option>Executive Suite</option>
+                                <option>Family Room</option>
+                                <option>Penthouse Suite</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Number of Guests</label>
+                            <input asp-for="Booking.Guests" type="number" min="1" max="6" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Check-in</label>
+                            <input asp-for="Booking.CheckIn" type="date" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Check-out</label>
+                            <input asp-for="Booking.CheckOut" type="date" class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Special Requests</label>
+                            <textarea asp-for="Booking.SpecialRequests" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-hotel">Confirm Booking</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card bg-light border-0">
+            <div class="card-body">
+                <h6 class="fw-bold">Room Rates (per night)</h6>
+                <ul class="list-unstyled">
+                    <li>Standard Room — $175</li>
+                    <li>Deluxe Room — $350</li>
+                    <li>Deluxe Suite — $400</li>
+                    <li>Executive Suite — $500</li>
+                    <li>Family Room — $400</li>
+                    <li>Penthouse Suite — $1,050</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

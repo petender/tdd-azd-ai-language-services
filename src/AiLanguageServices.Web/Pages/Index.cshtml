@@ -1,0 +1,120 @@
+@page
+@model AiLanguageServices.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="hero-section text-center px-4">
+    <h1 class="display-4 fw-bold">🏨 Grand Azure Language AI Hotel</h1>
+    <p class="lead mt-3">AI-Powered Guest Experience — Azure AI Language Services Demo</p>
+    <p class="text-light opacity-75">Showcasing 7 non-generative AI capabilities in a hospitality context</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card persona-card shadow-sm">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h5 class="mb-0">🛎️ Customer</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Book rooms, submit reviews in any language, and view your reservations.</p>
+                <div>
+                    <a asp-page="/Customer/Book" class="btn btn-sm btn-outline-primary mb-1">Book a Room</a>
+                    <a asp-page="/Customer/MyBookings" class="btn btn-sm btn-outline-primary mb-1">My Bookings</a>
+                    <a asp-page="/Customer/SubmitReview" class="btn btn-sm btn-outline-primary mb-1">Submit Review</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card persona-card shadow-sm">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h5 class="mb-0">🏨 Front Desk</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Detect languages of incoming messages and translate guest communications.</p>
+                <div>
+                    <span class="feature-badge sentiment-positive">Language Detection</span>
+                    <span class="feature-badge sentiment-neutral">Translation</span>
+                </div>
+                <div class="mt-2">
+                    <a asp-page="/FrontDesk/LanguageDetection" class="btn btn-sm btn-outline-success mb-1">Detect Language</a>
+                    <a asp-page="/FrontDesk/Translation" class="btn btn-sm btn-outline-success mb-1">Translate</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card persona-card shadow-sm">
+            <div class="card-header bg-warning text-dark text-center py-3">
+                <h5 class="mb-0">📊 Back Office</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Analyze sentiment, extract entities, key phrases, and detect PII in reviews.</p>
+                <div>
+                    <span class="feature-badge sentiment-positive">Sentiment</span>
+                    <span class="feature-badge entity-person">NER</span>
+                    <span class="feature-badge entity-location">Key Phrases</span>
+                    <span class="feature-badge sentiment-negative">PII</span>
+                </div>
+                <div class="mt-2">
+                    <a asp-page="/BackOffice/Sentiment" class="btn btn-sm btn-outline-warning mb-1">Sentiment</a>
+                    <a asp-page="/BackOffice/Entities" class="btn btn-sm btn-outline-warning mb-1">Entities</a>
+                    <a asp-page="/BackOffice/KeyPhrases" class="btn btn-sm btn-outline-warning mb-1">Key Phrases</a>
+                    <a asp-page="/BackOffice/PiiDetection" class="btn btn-sm btn-outline-warning mb-1">PII</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card persona-card shadow-sm">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h5 class="mb-0">📈 Management</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Summarize review batches and view aggregated sentiment across all reviews.</p>
+                <div>
+                    <span class="feature-badge entity-organization">Summarization</span>
+                    <span class="feature-badge sentiment-mixed">Aggregated Insights</span>
+                </div>
+                <div class="mt-2">
+                    <a asp-page="/Management/Dashboard" class="btn btn-sm btn-outline-dark mb-1">Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">🧠 Azure AI Capabilities Demonstrated</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Capability</th>
+                                <th>Azure Service</th>
+                                <th>Persona</th>
+                                <th>Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Language Detection</td><td>AI Language</td><td>Front Desk</td><td>Identify language of guest reviews/messages</td></tr>
+                            <tr><td>Translation</td><td>AI Translator</td><td>Front Desk</td><td>Translate communications to staff language</td></tr>
+                            <tr><td>Sentiment Analysis</td><td>AI Language</td><td>Back Office</td><td>Gauge guest satisfaction from reviews</td></tr>
+                            <tr><td>Named Entity Recognition</td><td>AI Language</td><td>Back Office</td><td>Extract room types, amenities, dates</td></tr>
+                            <tr><td>Key Phrase Extraction</td><td>AI Language</td><td>Back Office</td><td>Identify top topics in feedback</td></tr>
+                            <tr><td>PII Detection</td><td>AI Language</td><td>Back Office</td><td>Redact personal info before sharing</td></tr>
+                            <tr><td>Extractive Summarization</td><td>AI Language</td><td>Management</td><td>Summarize batches of reviews</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,80 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Grand Azure Language AI Hotel</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-hotel shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-page="/Index">
+                    <i class="bi bi-building"></i> Grand Azure Language AI Hotel
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navMenu">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                🛎️ Customer
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-page="/Customer/Book">Book a Room</a></li>
+                                <li><a class="dropdown-item" asp-page="/Customer/MyBookings">My Bookings</a></li>
+                                <li><a class="dropdown-item" asp-page="/Customer/SubmitReview">Submit a Review</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                🏨 Front Desk
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-page="/FrontDesk/LanguageDetection">Language Detection</a></li>
+                                <li><a class="dropdown-item" asp-page="/FrontDesk/Translation">Translation</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                📊 Back Office
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-page="/BackOffice/Sentiment">Sentiment Analysis</a></li>
+                                <li><a class="dropdown-item" asp-page="/BackOffice/Entities">Entity Recognition</a></li>
+                                <li><a class="dropdown-item" asp-page="/BackOffice/KeyPhrases">Key Phrases</a></li>
+                                <li><a class="dropdown-item" asp-page="/BackOffice/PiiDetection">PII Detection</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Management/Dashboard">📈 Dashboard</a>
+                        </li>
+                    </ul>
+                    <span class="badge bg-light text-dark">Azure AI Language Demo</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container mt-4">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted mt-5 py-3">
+        <div class="container text-center">
+            &copy; 2026 Grand Azure Language AI Hotel &mdash; AI Language Services Demo
+            <span class="ms-3 badge bg-secondary">Powered by Azure AI</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

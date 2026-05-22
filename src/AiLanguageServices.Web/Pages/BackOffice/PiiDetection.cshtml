@@ -1,0 +1,83 @@
+@page
+@model AiLanguageServices.Web.Pages.BackOffice.PiiDetectionModel
+@{
+    ViewData["Title"] = "PII Detection";
+}
+
+<h2>📊 PII Detection &amp; Redaction</h2>
+<p class="text-muted">Detect and redact personal information from guest reviews before sharing</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Text to scan for PII:</label>
+                        <textarea asp-for="InputText" class="form-control" rows="4" required
+                                  placeholder="Enter text that may contain personal information (emails, phone numbers, names)..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-hotel">Detect PII</button>
+                </form>
+
+                @if (Model.Result is not null)
+                {
+                    <div class="result-panel mt-3">
+                        <h5>PII Detection Result</h5>
+
+                        <div class="mb-3">
+                            <h6>Redacted Version:</h6>
+                            <div class="card bg-white">
+                                <div class="card-body">
+                                    <p class="mb-0">@Model.Result.RedactedText</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.Result.Entities.Count > 0)
+                        {
+                            <h6>PII Entities Found (@Model.Result.Entities.Count)</h6>
+                            <table class="table table-sm">
+                                <thead><tr><th>Detected Text</th><th>Category</th><th>Confidence</th></tr></thead>
+                                <tbody>
+                                    @foreach (var entity in Model.Result.Entities)
+                                    {
+                                        <tr>
+                                            <td><span class="pii-redacted">@entity.Text</span></td>
+                                            <td><span class="badge bg-danger">@entity.Category</span></td>
+                                            <td>@((entity.ConfidenceScore * 100).ToString("N1"))%</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            <small class="text-muted">💡 Hover over redacted text to reveal original content</small>
+                        }
+                        else
+                        {
+                            <div class="alert alert-success">No PII detected in this text.</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h6 class="fw-bold">📋 Reviews with PII</h6>
+                <p class="small text-muted">These reviews contain personal information — try scanning them.</p>
+                <div class="list-group list-group-flush">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <button type="button" class="list-group-item list-group-item-action small"
+                                onclick="document.getElementById('InputText').value = this.dataset.text"
+                                data-text="@review.Text">
+                            <strong>@review.GuestName</strong>
+                            <br /><span class="text-muted">@(review.Text.Length > 80 ? review.Text[..80] + "..." : review.Text)</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "r001",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-001",
+    "guestName": "Maria García",
+    "text": "¡Excelente hotel! La habitación era espaciosa y limpia. El servicio de habitaciones fue rápido y la comida deliciosa. La vista al mar desde la suite de lujo era impresionante. Mi esposo y yo celebramos nuestro aniversario aquí y el personal nos sorprendió con una botella de champán. Definitivamente volveremos.",
+    "language": "es",
+    "rating": 5,
+    "submittedAt": "2026-05-11T09:30:00Z"
+  },
+  {
+    "id": "r002",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-002",
+    "guestName": "Jean-Pierre Dupont",
+    "text": "L'hôtel est bien situé près du centre-ville. La chambre était propre mais un peu petite pour le prix. Le petit-déjeuner buffet offrait un bon choix. Le Wi-Fi était lent dans ma chambre au deuxième étage. Le personnel de la réception était très professionnel et m'a aidé à réserver un taxi pour l'aéroport.",
+    "language": "fr",
+    "rating": 3,
+    "submittedAt": "2026-05-12T14:15:00Z"
+  },
+  {
+    "id": "r003",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-003",
+    "guestName": "Hiroshi Tanaka",
+    "text": "素晴らしいホテルでした。スタッフの対応が非常に丁寧で、日本語で対応してくれるスタッフもいました。エグゼクティブスイートからの眺めは最高でした。スパとプールの施設も充実しており、リラックスできました。朝食の和食オプションも嬉しかったです。ただし、駐車場が少し遠いのが残念でした。",
+    "language": "ja",
+    "rating": 4,
+    "submittedAt": "2026-05-13T08:00:00Z"
+  },
+  {
+    "id": "r004",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-004",
+    "guestName": "Hans Müller",
+    "text": "Wir haben einen Familienurlaub hier verbracht. Das Familienzimmer war geräumig genug für uns vier. Der Kinderspielplatz und der Pool waren fantastisch. Allerdings war das Restaurant am Abend oft überfüllt und wir mussten 30 Minuten auf einen Tisch warten. Das Babybett, das wir angefordert hatten, war bei unserer Ankunft bereits im Zimmer. Der Zimmerservice war schnell und freundlich.",
+    "language": "de",
+    "rating": 4,
+    "submittedAt": "2026-05-16T17:45:00Z"
+  },
+  {
+    "id": "r005",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-005",
+    "guestName": "Sarah Johnson",
+    "text": "The penthouse suite exceeded all expectations. The panoramic city views were breathtaking, especially at sunset. Room service was impeccable - we ordered dinner at 10 PM and it arrived in 15 minutes, perfectly prepared. The concierge arranged a private car service for us throughout our stay. The spa's couples massage was heavenly. My only small complaint is that the checkout process took longer than expected. Overall, worth every penny for a special occasion.",
+    "language": "en",
+    "rating": 5,
+    "submittedAt": "2026-05-17T10:30:00Z"
+  },
+  {
+    "id": "r006",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-006",
+    "guestName": "Carlos Fernández",
+    "text": "El hotel está bien para una estancia corta de negocios. La ubicación es conveniente cerca del centro de convenciones. Sin embargo, la habitación estándar era demasiado pequeña y el aire acondicionado hacía mucho ruido por la noche. No pude dormir bien. El desayuno incluido era básico. Para el precio que pagué, esperaba más. El WiFi funcionaba bien para mis videollamadas de trabajo.",
+    "language": "es",
+    "rating": 2,
+    "submittedAt": "2026-05-10T08:00:00Z"
+  },
+  {
+    "id": "r007",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-007",
+    "guestName": "Emma Wilson",
+    "text": "I stayed here for a conference and was pleasantly surprised. The lobby is stunning with modern art installations. My deluxe room on the 4th floor had a comfortable king bed and great shower pressure. The gym was well-equipped with Peloton bikes. I appreciated the hypoallergenic bedding I requested - it was ready when I arrived. The hotel bar makes an excellent espresso martini. Staff were friendly and remembered my name after the first day.",
+    "language": "en",
+    "rating": 4,
+    "submittedAt": "2026-05-18T20:00:00Z"
+  },
+  {
+    "id": "r008",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-008",
+    "guestName": "Yuki Yamamoto",
+    "text": "部屋は清潔で快適でしたが、エレベーターの近くだったため少し騒がしかったです。フロントに相談したら、翌日静かな部屋に変更してくれました。対応が早くて感謝しています。朝食ビュッフェの種類が豊富で、特にオムレツステーションが気に入りました。コンシェルジュに観光スポットを教えてもらい、とても参考になりました。",
+    "language": "ja",
+    "rating": 4,
+    "submittedAt": "2026-05-15T11:30:00Z"
+  },
+  {
+    "id": "r009",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-001",
+    "guestName": "Maria García",
+    "text": "Second visit and still impressed! The pool area has been renovated since our last trip. New cabanas and a swim-up bar make it feel like a resort. I had a deep tissue massage at the spa with therapist Anna - she was incredible. The rooftop restaurant's seafood paella was the best I've had outside Spain. Can't wait to return for Christmas. Contact me at maria.garcia@example.com or call +34-612-345-678 for the loyalty program details.",
+    "language": "en",
+    "rating": 5,
+    "submittedAt": "2026-05-19T16:00:00Z"
+  },
+  {
+    "id": "r010",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-004",
+    "guestName": "Hans Müller",
+    "text": "Zweiter Besuch mit der Familie. Diesmal hatten wir das Zimmer 310 mit Gartenblick. Die Kinder liebten den neuen Wasserpark. Das Abendessen im italienischen Restaurant war ausgezeichnet - besonders die hausgemachte Pasta. Der Nachteil war, dass die Klimaanlage in unserem Zimmer am ersten Tag nicht funktionierte, aber das Wartungsteam hat es innerhalb einer Stunde repariert. Insgesamt ein toller Aufenthalt.",
+    "language": "de",
+    "rating": 4,
+    "submittedAt": "2026-05-20T09:00:00Z"
+  },
+  {
+    "id": "r011",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-005",
+    "guestName": "Sarah Johnson",
+    "text": "Returned for a quick business trip. The business center was excellent with private meeting rooms and fast printing services. Used the express checkout which saved time. The fitness center at 6 AM was quiet and had everything I needed. Only issue was parking - $45/night is steep. Hotel address is 123 Azure Boulevard, Suite 1001. My assistant can be reached at sarah.assistant@company.com for billing inquiries.",
+    "language": "en",
+    "rating": 4,
+    "submittedAt": "2026-05-21T07:30:00Z"
+  },
+  {
+    "id": "r012",
+    "hotelId": "grand-azure-hotel",
+    "guestId": "guest-002",
+    "guestName": "Jean-Pierre Dupont",
+    "text": "Je suis revenu pour un séjour plus long cette fois. J'ai demandé une chambre plus grande et on m'a surclassé gratuitement. Le nouveau restaurant français au rez-de-chaussée est authentique - le chef vient de Lyon. Le service de blanchisserie était rapide et abordable. Le seul inconvénient reste le Wi-Fi qui coupe parfois en soirée. L'hôtel est idéal pour les voyageurs d'affaires européens. Mon numéro de fidélité est FR-2024-8847.",
+    "language": "fr",
+    "rating": 4,
+    "submittedAt": "2026-05-22T12:00:00Z"
+  }
+]

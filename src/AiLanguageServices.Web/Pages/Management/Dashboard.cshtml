@@ -1,0 +1,142 @@
+@page
+@model AiLanguageServices.Web.Pages.Management.DashboardModel
+@{
+    ViewData["Title"] = "Management Dashboard";
+}
+
+<h2>📈 Management Dashboard</h2>
+<p class="text-muted">Aggregated insights from all guest reviews — summarization, sentiment overview, and top entities</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-primary">@Model.TotalReviews</h3>
+                <small class="text-muted">Total Reviews</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-success">@Model.AverageRating.ToString("N1") ⭐</h3>
+                <small class="text-muted">Average Rating</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-info">@Model.Languages</h3>
+                <small class="text-muted">Languages</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="text-warning">@Model.TotalBookings</h3>
+                <small class="text-muted">Total Bookings</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">📝 Extractive Summary</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <button type="submit" class="btn btn-hotel btn-sm mb-3">Generate Summary from All Reviews</button>
+                </form>
+                @if (Model.SummarySentences.Count > 0)
+                {
+                    <div class="result-panel">
+                        <h6>Key Sentences Extracted:</h6>
+                        <ol>
+                            @foreach (var sentence in Model.SummarySentences)
+                            {
+                                <li class="mb-2">@sentence</li>
+                            }
+                        </ol>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted small">Click "Generate Summary" to extract key sentences from all English reviews.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">💬 Recent Reviews</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                @foreach (var review in Model.Reviews.Take(6))
+                {
+                    <div class="review-card card mb-2">
+                        <div class="card-body py-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>@review.GuestName</strong>
+                                <span class="rating-stars">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                            </div>
+                            <small class="text-muted">@review.SubmittedAt.ToString("MMM dd, yyyy") · @review.Language</small>
+                            <p class="mb-0 small mt-1">@(review.Text.Length > 120 ? review.Text[..120] + "..." : review.Text)</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">🏷️ Top Key Phrases</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.TopKeyPhrases.Count > 0)
+                {
+                    @foreach (var phrase in Model.TopKeyPhrases)
+                    {
+                        <span class="feature-badge entity-organization">@phrase</span>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted small">Key phrases will appear after summary generation.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">📊 Rating Distribution</h5>
+            </div>
+            <div class="card-body">
+                @for (int i = 5; i >= 1; i--)
+                {
+                    var count = Model.Reviews.Count(r => r.Rating == i);
+                    var pct = Model.TotalReviews > 0 ? (double)count / Model.TotalReviews * 100 : 0;
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="me-2" style="width: 20px;">@i★</span>
+                        <div class="confidence-bar flex-grow-1">
+                            <div class="fill bg-warning" style="width: @pct%"></div>
+                        </div>
+                        <span class="ms-2 small text-muted">@count</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

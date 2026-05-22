@@ -1,0 +1,125 @@
+:root {
+    --hotel-primary: #1a365d;
+    --hotel-secondary: #c9a959;
+    --hotel-accent: #2d5a87;
+}
+
+html { font-size: 14px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+
+body { margin-bottom: 60px; }
+
+.bg-hotel {
+    background: linear-gradient(135deg, var(--hotel-primary), var(--hotel-accent));
+}
+
+.hero-section {
+    background: linear-gradient(135deg, var(--hotel-primary) 0%, var(--hotel-accent) 100%);
+    color: white;
+    padding: 3rem 0;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.persona-card {
+    border: none;
+    border-radius: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+}
+
+.persona-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.persona-card .card-header {
+    border-radius: 1rem 1rem 0 0;
+    font-weight: 600;
+}
+
+.feature-badge {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    margin: 0.25rem;
+    border-radius: 2rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.sentiment-positive { color: #166534; background-color: #dcfce7; }
+.sentiment-negative { color: #991b1b; background-color: #fee2e2; }
+.sentiment-neutral { color: #92400e; background-color: #fef3c7; }
+.sentiment-mixed { color: #5b21b6; background-color: #ede9fe; }
+
+.confidence-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: #e5e7eb;
+    overflow: hidden;
+}
+
+.confidence-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s;
+}
+
+.entity-tag {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    margin: 0.2rem;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    border: 1px solid;
+}
+
+.entity-person { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+.entity-location { background: #dcfce7; border-color: #86efac; color: #166534; }
+.entity-datetime { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.entity-organization { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+.entity-quantity { background: #fce7f3; border-color: #f9a8d4; color: #9d174d; }
+.entity-other { background: #f3f4f6; border-color: #d1d5db; color: #374151; }
+
+.pii-redacted {
+    background: #1f2937;
+    color: #1f2937;
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.pii-redacted:hover {
+    color: #ef4444;
+    background: #fee2e2;
+}
+
+.review-card {
+    border-left: 4px solid var(--hotel-secondary);
+    margin-bottom: 1rem;
+}
+
+.rating-stars { color: var(--hotel-secondary); font-size: 1.2rem; }
+
+.result-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+footer { background-color: #f8f9fa; }
+
+.btn-hotel {
+    background-color: var(--hotel-primary);
+    border-color: var(--hotel-primary);
+    color: white;
+}
+
+.btn-hotel:hover {
+    background-color: var(--hotel-accent);
+    border-color: var(--hotel-accent);
+    color: white;
+}

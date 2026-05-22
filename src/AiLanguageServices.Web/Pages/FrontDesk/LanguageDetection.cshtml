@@ -1,0 +1,65 @@
+@page
+@model AiLanguageServices.Web.Pages.FrontDesk.LanguageDetectionModel
+@{
+    ViewData["Title"] = "Language Detection";
+}
+
+<h2>🏨 Language Detection</h2>
+<p class="text-muted">Identify the language of guest communications</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Enter text or select a guest review:</label>
+                        <textarea asp-for="InputText" class="form-control" rows="4" required
+                                  placeholder="Paste guest message or review here..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-hotel">Detect Language</button>
+                </form>
+
+                @if (Model.DetectedLanguage is not null)
+                {
+                    <div class="result-panel mt-3">
+                        <h5>Detection Result</h5>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Language:</strong> @Model.DetectedLanguage
+                            </div>
+                            <div class="col-6">
+                                <strong>ISO Code:</strong> <code>@Model.DetectedIso</code>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <strong>Confidence:</strong>
+                            <div class="confidence-bar mt-1">
+                                <div class="fill bg-success" style="width: @(Model.Confidence * 100)%"></div>
+                            </div>
+                            <small class="text-muted">@((Model.Confidence * 100).ToString("N1"))%</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h6 class="fw-bold">📋 Sample Guest Messages</h6>
+                <div class="list-group list-group-flush">
+                    @foreach (var review in Model.SampleReviews)
+                    {
+                        <button type="button" class="list-group-item list-group-item-action small sample-text"
+                                onclick="document.getElementById('InputText').value = this.dataset.text"
+                                data-text="@review.Text">
+                            <strong>@review.GuestName</strong> (@review.Language)
+                            <br /><span class="text-muted">@(review.Text.Length > 60 ? review.Text[..60] + "..." : review.Text)</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

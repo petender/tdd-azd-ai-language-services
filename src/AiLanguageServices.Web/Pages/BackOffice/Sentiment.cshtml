@@ -1,0 +1,84 @@
+@page
+@model AiLanguageServices.Web.Pages.BackOffice.SentimentModel
+@{
+    ViewData["Title"] = "Sentiment Analysis";
+}
+
+<h2>📊 Sentiment Analysis</h2>
+<p class="text-muted">Analyze guest review sentiment — positive, negative, neutral, or mixed</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Review text to analyze:</label>
+                        <textarea asp-for="InputText" class="form-control" rows="4" required
+                                  placeholder="Enter or select a guest review..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-hotel">Analyze Sentiment</button>
+                </form>
+
+                @if (Model.Result is not null)
+                {
+                    <div class="result-panel mt-3">
+                        <h5>Overall Sentiment:
+                            <span class="sentiment-@Model.Result.Sentiment.ToLower()">@Model.Result.Sentiment</span>
+                        </h5>
+                        <div class="row mt-3">
+                            <div class="col-4 text-center">
+                                <div class="fw-bold text-success">@((Model.Result.PositiveScore * 100).ToString("N1"))%</div>
+                                <small class="text-muted">Positive</small>
+                                <div class="confidence-bar"><div class="fill bg-success" style="width:@(Model.Result.PositiveScore * 100)%"></div></div>
+                            </div>
+                            <div class="col-4 text-center">
+                                <div class="fw-bold text-warning">@((Model.Result.NeutralScore * 100).ToString("N1"))%</div>
+                                <small class="text-muted">Neutral</small>
+                                <div class="confidence-bar"><div class="fill bg-warning" style="width:@(Model.Result.NeutralScore * 100)%"></div></div>
+                            </div>
+                            <div class="col-4 text-center">
+                                <div class="fw-bold text-danger">@((Model.Result.NegativeScore * 100).ToString("N1"))%</div>
+                                <small class="text-muted">Negative</small>
+                                <div class="confidence-bar"><div class="fill bg-danger" style="width:@(Model.Result.NegativeScore * 100)%"></div></div>
+                            </div>
+                        </div>
+
+                        @if (Model.Result.Sentences.Count > 0)
+                        {
+                            <h6 class="mt-4">Per-Sentence Breakdown</h6>
+                            @foreach (var sentence in Model.Result.Sentences)
+                            {
+                                <div class="card mb-2">
+                                    <div class="card-body py-2">
+                                        <small>"@sentence.Text"</small>
+                                        <span class="float-end badge sentiment-@sentence.Sentiment.ToLower()">@sentence.Sentiment</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h6 class="fw-bold">📋 Guest Reviews</h6>
+                <div class="list-group list-group-flush" style="max-height: 500px; overflow-y: auto;">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <button type="button" class="list-group-item list-group-item-action small"
+                                onclick="document.getElementById('InputText').value = this.dataset.text"
+                                data-text="@review.Text">
+                            <strong>@review.GuestName</strong>
+                            <span class="rating-stars">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                            <br /><span class="text-muted">@(review.Text.Length > 80 ? review.Text[..80] + "..." : review.Text)</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

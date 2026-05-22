@@ -1,0 +1,11 @@
+name: tdd-azd-ai-language-services
+metadata:
+  template: tddazd-ai-language-services@1.0.0
+infra:
+  provider: bicep
+  path: ./infra
+services:
+  web:
+    project: ./src/AiLanguageServices.Web
+    host: appservice
+    language: dotnet

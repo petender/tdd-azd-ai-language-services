@@ -1,0 +1,85 @@
+@page
+@model AiLanguageServices.Web.Pages.BackOffice.EntitiesModel
+@{
+    ViewData["Title"] = "Entity Recognition";
+}
+
+<h2>📊 Named Entity Recognition (NER)</h2>
+<p class="text-muted">Extract entities — room types, amenities, dates, locations, and people from reviews</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Text to analyze:</label>
+                        <textarea asp-for="InputText" class="form-control" rows="4" required
+                                  placeholder="Enter a guest review to extract entities..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-hotel">Extract Entities</button>
+                </form>
+
+                @if (Model.Entities.Count > 0)
+                {
+                    <div class="result-panel mt-3">
+                        <h5>Recognized Entities (@Model.Entities.Count found)</h5>
+                        <div class="mt-2">
+                            @foreach (var entity in Model.Entities)
+                            {
+                                var cssClass = entity.Category.ToLower() switch
+                                {
+                                    "person" or "persontype" => "entity-person",
+                                    "location" or "address" => "entity-location",
+                                    "datetime" => "entity-datetime",
+                                    "organization" => "entity-organization",
+                                    "quantity" => "entity-quantity",
+                                    _ => "entity-other"
+                                };
+                                <span class="entity-tag @cssClass">
+                                    @entity.Text
+                                    <small>(@entity.Category@(string.IsNullOrEmpty(entity.SubCategory) ? "" : $"/{entity.SubCategory}"))</small>
+                                    <small class="opacity-75">@((entity.ConfidenceScore * 100).ToString("N0"))%</small>
+                                </span>
+                            }
+                        </div>
+
+                        <h6 class="mt-4">Entity Details</h6>
+                        <table class="table table-sm">
+                            <thead><tr><th>Entity</th><th>Category</th><th>Sub-Category</th><th>Confidence</th></tr></thead>
+                            <tbody>
+                                @foreach (var e in Model.Entities)
+                                {
+                                    <tr>
+                                        <td><strong>@e.Text</strong></td>
+                                        <td>@e.Category</td>
+                                        <td>@(string.IsNullOrEmpty(e.SubCategory) ? "—" : e.SubCategory)</td>
+                                        <td>@((e.ConfidenceScore * 100).ToString("N1"))%</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h6 class="fw-bold">📋 Guest Reviews (English)</h6>
+                <div class="list-group list-group-flush" style="max-height: 500px; overflow-y: auto;">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <button type="button" class="list-group-item list-group-item-action small"
+                                onclick="document.getElementById('InputText').value = this.dataset.text"
+                                data-text="@review.Text">
+                            <strong>@review.GuestName</strong>
+                            <br /><span class="text-muted">@(review.Text.Length > 80 ? review.Text[..80] + "..." : review.Text)</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

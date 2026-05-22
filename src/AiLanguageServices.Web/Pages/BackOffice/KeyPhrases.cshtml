@@ -1,0 +1,57 @@
+@page
+@model AiLanguageServices.Web.Pages.BackOffice.KeyPhrasesModel
+@{
+    ViewData["Title"] = "Key Phrase Extraction";
+}
+
+<h2>📊 Key Phrase Extraction</h2>
+<p class="text-muted">Extract the most important topics and themes from guest reviews</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Text to analyze:</label>
+                        <textarea asp-for="InputText" class="form-control" rows="4" required
+                                  placeholder="Enter a review to extract key phrases..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-hotel">Extract Key Phrases</button>
+                </form>
+
+                @if (Model.KeyPhrases.Count > 0)
+                {
+                    <div class="result-panel mt-3">
+                        <h5>Key Phrases (@Model.KeyPhrases.Count found)</h5>
+                        <div class="mt-2">
+                            @foreach (var phrase in Model.KeyPhrases)
+                            {
+                                <span class="feature-badge entity-organization">@phrase</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 bg-light">
+            <div class="card-body">
+                <h6 class="fw-bold">📋 Guest Reviews</h6>
+                <div class="list-group list-group-flush" style="max-height: 500px; overflow-y: auto;">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <button type="button" class="list-group-item list-group-item-action small"
+                                onclick="document.getElementById('InputText').value = this.dataset.text"
+                                data-text="@review.Text">
+                            <strong>@review.GuestName</strong>
+                            <span class="rating-stars">@(new string('★', review.Rating))</span>
+                            <br /><span class="text-muted">@(review.Text.Length > 80 ? review.Text[..80] + "..." : review.Text)</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
