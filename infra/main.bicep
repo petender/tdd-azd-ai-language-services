@@ -99,7 +99,6 @@ module aiLanguage 'modules/ai-language.bicep' = {
     name: aiLanguageName
     location: location
     tags: tags
-    keyVaultName: keyVault.outputs.resourceName
     logAnalyticsWorkspaceResourceId: monitoring.outputs.logAnalyticsResourceId
   }
 }
@@ -110,7 +109,6 @@ module aiTranslator 'modules/ai-translator.bicep' = {
     name: aiTranslatorName
     location: location
     tags: tags
-    keyVaultName: keyVault.outputs.resourceName
     logAnalyticsWorkspaceResourceId: monitoring.outputs.logAnalyticsResourceId
   }
 }
@@ -163,7 +161,7 @@ resource kv 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
 resource appServiceKvSecretsUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(kv.id, appServiceName, keyVaultSecretsUserRoleId)
   scope: kv
-  dependsOn: [appService]
+  // App principal dependency is already established by appService.outputs.
   properties: {
     roleDefinitionId: subscriptionResourceId(
       'Microsoft.Authorization/roleDefinitions',
@@ -186,11 +184,47 @@ resource cosmosAccount 'Microsoft.DocumentDB/databaseAccounts@2024-05-15' existi
 resource appServiceCosmosRole 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2024-05-15' = {
   name: guid(cosmosAccount.id, appServiceName, cosmosDbDataContributorRoleId)
   parent: cosmosAccount
-  dependsOn: [appService]
+  // App principal dependency is already established by appService.outputs.
   properties: {
     roleDefinitionId: '${cosmosAccount.id}/sqlRoleDefinitions/${cosmosDbDataContributorRoleId}'
     principalId: appService.outputs.principalId
     scope: cosmosAccount.id
+  }
+}
+
+// ============================================================================
+// App Service MI → Cognitive Services User (Language and Translator)
+// ============================================================================
+
+var cognitiveServicesUserRoleId = 'a97b65f3-24c7-4388-baec-2e87135dc908'
+
+resource aiLanguageAccount 'Microsoft.CognitiveServices/accounts@2024-10-01' existing = {
+  name: aiLanguageName
+  dependsOn: [aiLanguage]
+}
+
+resource aiTranslatorAccount 'Microsoft.CognitiveServices/accounts@2024-10-01' existing = {
+  name: aiTranslatorName
+  dependsOn: [aiTranslator]
+}
+
+resource appServiceLanguageRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(aiLanguageAccount.id, appServiceName, cognitiveServicesUserRoleId)
+  scope: aiLanguageAccount
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesUserRoleId)
+    principalId: appService.outputs.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource appServiceTranslatorRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(aiTranslatorAccount.id, appServiceName, cognitiveServicesUserRoleId)
+  scope: aiTranslatorAccount
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesUserRoleId)
+    principalId: appService.outputs.principalId
+    principalType: 'ServicePrincipal'
   }
 }
 

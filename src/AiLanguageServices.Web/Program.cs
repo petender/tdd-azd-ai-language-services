@@ -2,7 +2,6 @@ using Azure;
 using Azure.AI.TextAnalytics;
 using Azure.AI.Translation.Text;
 using Azure.Identity;
-using Azure.Security.KeyVault.Secrets;
 using Microsoft.Azure.Cosmos;
 using AiLanguageServices.Web.Services;
 
@@ -13,17 +12,7 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 var credential = new DefaultAzureCredential();
 
-// Key Vault — retrieve AI service keys
-var keyVaultUri = builder.Configuration["AZURE_KEY_VAULT_URI"];
-string? aiLanguageKey = null;
-string? aiTranslatorKey = null;
-
-if (!string.IsNullOrEmpty(keyVaultUri))
-{
-    var secretClient = new SecretClient(new Uri(keyVaultUri), credential);
-    aiLanguageKey = (await secretClient.GetSecretAsync("ai-language-key")).Value.Value;
-    aiTranslatorKey = (await secretClient.GetSecretAsync("ai-translator-key")).Value.Value;
-}
+// Azure AI services — managed identity
 
 // Cosmos DB — managed identity (keyless)
 var cosmosEndpoint = builder.Configuration["AZURE_COSMOS_ENDPOINT"];
@@ -42,21 +31,22 @@ if (!string.IsNullOrEmpty(cosmosEndpoint))
 
 // AI Language (Text Analytics)
 var aiLanguageEndpoint = builder.Configuration["AI_LANGUAGE_ENDPOINT"];
-if (!string.IsNullOrEmpty(aiLanguageEndpoint) && !string.IsNullOrEmpty(aiLanguageKey))
+if (!string.IsNullOrEmpty(aiLanguageEndpoint))
 {
     var textClient = new TextAnalyticsClient(
         new Uri(aiLanguageEndpoint),
-        new AzureKeyCredential(aiLanguageKey));
+        credential);
     builder.Services.AddSingleton(textClient);
     builder.Services.AddSingleton<TextAnalyticsService>();
 }
 
 // AI Translator
 var aiTranslatorEndpoint = builder.Configuration["AI_TRANSLATOR_ENDPOINT"];
-if (!string.IsNullOrEmpty(aiTranslatorEndpoint) && !string.IsNullOrEmpty(aiTranslatorKey))
+if (!string.IsNullOrEmpty(aiTranslatorEndpoint))
 {
     var translatorClient = new TextTranslationClient(
-        new AzureKeyCredential(aiTranslatorKey));
+        credential,
+        new TextTranslationClientOptions());
     builder.Services.AddSingleton(translatorClient);
     builder.Services.AddSingleton<TranslationService>();
 }

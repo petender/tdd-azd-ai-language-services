@@ -12,9 +12,6 @@ param location string
 @description('Resource tags')
 param tags object
 
-@description('Key Vault name where the Translator key will be stored')
-param keyVaultName string
-
 @description('Log Analytics workspace resource ID for diagnostic settings')
 param logAnalyticsWorkspaceResourceId string
 
@@ -37,6 +34,7 @@ resource aiTranslator 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
   properties: {
     customSubDomainName: name
     publicNetworkAccess: 'Enabled'
+    disableLocalAuth: true
     networkAcls: {
       defaultAction: 'Allow'
     }
@@ -58,22 +56,6 @@ resource diagnosticSettings 'Microsoft.Insights/diagnosticSettings@2021-05-01-pr
     metrics: [
       { category: 'AllMetrics', enabled: true }
     ]
-  }
-}
-
-// ============================================================================
-// Store key in Key Vault
-// ============================================================================
-
-resource kv 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
-  name: keyVaultName
-}
-
-resource aiTranslatorKeySecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
-  parent: kv
-  name: 'ai-translator-key'
-  properties: {
-    value: aiTranslator.listKeys().key1
   }
 }
 
