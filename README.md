@@ -33,7 +33,7 @@ cd ai-language-services
 3. Next, run azd init to initialize the deployment.
 
 ```shell
-azd init -t petender/azd-ai-language-services
+azd init -t petender/tdd-azd-ai-language-services
 ```
 
 4. Last, run azd up to trigger an actual deployment.

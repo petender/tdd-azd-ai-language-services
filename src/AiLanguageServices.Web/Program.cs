@@ -46,7 +46,7 @@ if (!string.IsNullOrEmpty(aiTranslatorEndpoint))
 {
     var translatorClient = new TextTranslationClient(
         credential,
-        new TextTranslationClientOptions());
+        new Uri(aiTranslatorEndpoint));
     builder.Services.AddSingleton(translatorClient);
     builder.Services.AddSingleton<TranslationService>();
 }
