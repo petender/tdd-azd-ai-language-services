@@ -158,13 +158,11 @@ is +1 (425) 555-0123. My passport number is AB1234567.
 
 **What to point out on Keys and Endpoint**:
 
-- Two keys for rotation without downtime
 - The endpoint URL the app uses
-- "In our architecture, these keys are stored in Key Vault — the app never sees them directly"
+- Local key authentication is disabled; the app uses its managed identity and
+  the Cognitive Services User role instead
 
 ![AI Language Overview](images/ai-language-overview.png)
-
-![AI Language Keys and Endpoint](images/ai-language-keys.png)
 
 ---
 
@@ -210,25 +208,22 @@ is +1 (425) 555-0123. My passport number is AB1234567.
 
 ---
 
-### STEP 6: Key Vault — Secrets Management (2 min)
+### STEP 6: Key Vault and Managed Identity (2 min)
 
 **Navigate to**: `kv-ailang-ail-sek4t6` → Overview, then Secrets
 
 **What you say**:
 
-> "Key Vault stores the AI service API keys. The app uses managed identity with
-> RBAC to access secrets at runtime — no connection strings in code, no keys in
-> environment variables. This is the security best practice for Azure."
+> "The app uses its managed identity and resource-scoped RBAC to access
+> Language and Translator directly. Local key authentication is disabled.
+> Key Vault is deployed for other secrets but is not used to retrieve AI keys."
 
-**What to point out on Secrets**:
+**What to point out**:
 
-- `ai-language-key` — the AI Language API key
-- `ai-translator-key` — the Translator API key
-- Both managed automatically by the Bicep deployment
+- The App Service identity's Cognitive Services User assignments on both AI resources
+- The Key Vault is not populated with AI service keys by this template
 
 ![Key Vault Overview](images/keyvault-overview.png)
-
-![Key Vault Secrets](images/keyvault-secrets.png)
 
 ---
 
@@ -240,14 +235,15 @@ is +1 (425) 555-0123. My passport number is AB1234567.
 
 > "The web app runs on App Service B1 Linux — .NET 10, the latest LTS runtime.
 > All configuration is injected via environment variables from the Bicep deployment.
-> No secrets in app settings — only Key Vault endpoint and resource names."
+> The AI service settings contain endpoints, not API keys."
 
 **What to point out on Configuration**:
 
 - `AZURE_COSMOS_ENDPOINT` — points to Cosmos DB
-- `AZURE_AI_LANGUAGE_ENDPOINT` — points to AI Language
-- `AZURE_KEYVAULT_ENDPOINT` — points to Key Vault
-- No API keys visible — only endpoints (keys fetched from Key Vault at runtime)
+- `AI_LANGUAGE_ENDPOINT` — points to AI Language
+- `AI_TRANSLATOR_ENDPOINT` — points to Translator's custom endpoint
+- `AZURE_KEY_VAULT_URI` — points to the deployed Key Vault
+- AI service calls use managed identity, not API keys
 
 ![App Service Overview](images/appservice-overview.png)
 
@@ -262,14 +258,13 @@ is +1 (425) 555-0123. My passport number is AB1234567.
 **What you say**:
 
 > "Every request to the AI services is traced end-to-end. Application Insights
-> shows the dependency chain: the web app calls Key Vault for secrets, then
-> calls AI Language or Translator, then persists results to Cosmos DB.
+> can show the web app's calls to AI Language or Translator and Cosmos DB.
 > If any service is slow or failing, you see it immediately."
 
 **What to point out on Application Map**:
 
 - The app node in the center
-- Dependencies radiating out: Key Vault, AI Language, Cosmos DB
+- Dependencies can include AI Language, Translator, and Cosmos DB
 - Response times and call counts per dependency
 
 ![Application Insights Overview](images/appinsights-overview.png)
@@ -506,7 +501,7 @@ without needing translation first.
 |-------|---------|
 | **Migration path** | Every LUIS capability maps directly to Azure AI Language with better language coverage and zero training |
 | **Cost model** | Pay-per-call AI + serverless Cosmos DB = pay for usage, not capacity |
-| **Security** | Managed identity + Key Vault + RBAC — no secrets in code |
+| **Security** | Managed identity + RBAC for AI services — no AI API keys in code |
 | **Deployment** | `azd up` deploys the full stack in ~5 minutes (IaC with Bicep) |
 | **No GenAI risk** | Deterministic NLP models: same input → same output. No hallucination, no prompt injection |
 | **Observability** | Full distributed tracing via Application Insights (as shown in Portal) |
@@ -522,7 +517,7 @@ without needing translation first.
 | `lang-ai-language-services-ailangwest-sek4` | Cognitive Services | S (TextAnalytics) | Sentiment, NER, Key Phrases, PII, Language Detection |
 | `trans-ai-language-services-ailangwest-sek4` | Cognitive Services | S1 (TextTranslation) | Translation (100+ languages) |
 | `cosmos-ai-language-services-ailangwest-sek4` | Cosmos DB | Serverless NoSQL | Bookings, Reviews, AI Results |
-| `kv-ailang-ail-sek4t6` | Key Vault | Standard | API key storage (RBAC) |
+| `kv-ailang-ail-sek4t6` | Key Vault | Standard | Optional secret storage (RBAC) |
 | `appi-ai-language-services-ailangwest` | Application Insights | — | APM + distributed tracing |
 | `log-ai-language-services-ailangwest` | Log Analytics | — | Centralized logging |
 
@@ -540,7 +535,8 @@ az webapp log tail --name app-ai-language-services-ailangwest-sek4 `
 Common fixes:
 
 - **Cosmos DB firewall**: `az resource update --ids "/subscriptions/498ab842-278f-45f8-ac5c-dc89061565cd/resourceGroups/rg-ailangwest/providers/Microsoft.DocumentDB/databaseAccounts/cosmos-ai-language-services-ailangwest-sek4" --set properties.publicNetworkAccess=Enabled`
-- **Key Vault RBAC**: Verify managed identity has "Key Vault Secrets User"
+- **AI RBAC**: Verify the App Service identity has "Cognitive Services User"
+  on both AI resources and that the custom Translator endpoint is configured
 - **AI service down**: `az cognitiveservices account show --name lang-ai-language-services-ailangwest-sek4 --resource-group rg-ailangwest --query "properties.provisioningState"`
 
 ### Cold start timeout

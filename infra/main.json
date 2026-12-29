@@ -1,11 +1,12 @@
 {
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "languageVersion": "2.0",
   "contentVersion": "1.0.0.0",
   "metadata": {
     "_generator": {
       "name": "bicep",
-      "version": "0.41.2.15936",
-      "templateHash": "16034274948576649383"
+      "version": "0.50.24.23643",
+      "templateHash": "8578593553670293815"
     }
   },
   "parameters": {
@@ -58,37 +59,117 @@
     "keyVaultAdminRoleId": "00482a5a-887f-4fb3-b363-3b7fe8e74483",
     "keyVaultSecretsUserRoleId": "4633458b-17de-408a-b874-0445c86b69e6",
     "cosmosDbDataContributorRoleId": "00000000-0000-0000-0000-000000000002",
-    "cosmosDatabaseName": "hoteldb"
+    "cosmosDatabaseName": "hoteldb",
+    "cognitiveServicesUserRoleId": "a97b65f3-24c7-4388-baec-2e87135dc908"
   },
-  "resources": [
-    {
+  "resources": {
+    "rgTags": {
+      "type": "Microsoft.Resources/tags",
+      "apiVersion": "2024-03-01",
+      "name": "default",
+      "properties": {
+        "tags": "[variables('tags')]"
+      },
+      "metadata": {
+        "description": "Apply standard tags to the resource group itself"
+      }
+    },
+    "kv": {
+      "existing": true,
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2023-07-01",
+      "name": "[variables('kvName')]",
+      "dependsOn": [
+        "keyVault"
+      ]
+    },
+    "appServiceKvSecretsUser": {
       "type": "Microsoft.Authorization/roleAssignments",
       "apiVersion": "2022-04-01",
       "scope": "[resourceId('Microsoft.KeyVault/vaults', variables('kvName'))]",
       "name": "[guid(resourceId('Microsoft.KeyVault/vaults', variables('kvName')), variables('appServiceName'), variables('keyVaultSecretsUserRoleId'))]",
       "properties": {
         "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultSecretsUserRoleId'))]",
-        "principalId": "[reference(resourceId('Microsoft.Resources/deployments', 'app-service-deploy'), '2025-04-01').outputs.principalId.value]",
+        "principalId": "[reference('appService').outputs.principalId.value]",
         "principalType": "ServicePrincipal"
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'app-service-deploy')]"
+        "appService",
+        "keyVault"
       ]
     },
-    {
+    "cosmosAccount": {
+      "existing": true,
+      "type": "Microsoft.DocumentDB/databaseAccounts",
+      "apiVersion": "2024-05-15",
+      "name": "[variables('cosmosAccountName')]",
+      "dependsOn": [
+        "cosmosDb"
+      ]
+    },
+    "appServiceCosmosRole": {
       "type": "Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments",
       "apiVersion": "2024-05-15",
       "name": "[format('{0}/{1}', variables('cosmosAccountName'), guid(resourceId('Microsoft.DocumentDB/databaseAccounts', variables('cosmosAccountName')), variables('appServiceName'), variables('cosmosDbDataContributorRoleId')))]",
       "properties": {
         "roleDefinitionId": "[format('{0}/sqlRoleDefinitions/{1}', resourceId('Microsoft.DocumentDB/databaseAccounts', variables('cosmosAccountName')), variables('cosmosDbDataContributorRoleId'))]",
-        "principalId": "[reference(resourceId('Microsoft.Resources/deployments', 'app-service-deploy'), '2025-04-01').outputs.principalId.value]",
+        "principalId": "[reference('appService').outputs.principalId.value]",
         "scope": "[resourceId('Microsoft.DocumentDB/databaseAccounts', variables('cosmosAccountName'))]"
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'app-service-deploy')]"
+        "appService",
+        "cosmosDb"
       ]
     },
-    {
+    "aiLanguageAccount": {
+      "existing": true,
+      "type": "Microsoft.CognitiveServices/accounts",
+      "apiVersion": "2024-10-01",
+      "name": "[variables('aiLanguageName')]",
+      "dependsOn": [
+        "aiLanguage"
+      ]
+    },
+    "aiTranslatorAccount": {
+      "existing": true,
+      "type": "Microsoft.CognitiveServices/accounts",
+      "apiVersion": "2024-10-01",
+      "name": "[variables('aiTranslatorName')]",
+      "dependsOn": [
+        "aiTranslator"
+      ]
+    },
+    "appServiceLanguageRole": {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.CognitiveServices/accounts', variables('aiLanguageName'))]",
+      "name": "[guid(resourceId('Microsoft.CognitiveServices/accounts', variables('aiLanguageName')), variables('appServiceName'), variables('cognitiveServicesUserRoleId'))]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('cognitiveServicesUserRoleId'))]",
+        "principalId": "[reference('appService').outputs.principalId.value]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "aiLanguage",
+        "appService"
+      ]
+    },
+    "appServiceTranslatorRole": {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.CognitiveServices/accounts', variables('aiTranslatorName'))]",
+      "name": "[guid(resourceId('Microsoft.CognitiveServices/accounts', variables('aiTranslatorName')), variables('appServiceName'), variables('cognitiveServicesUserRoleId'))]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('cognitiveServicesUserRoleId'))]",
+        "principalId": "[reference('appService').outputs.principalId.value]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "aiTranslator",
+        "appService"
+      ]
+    },
+    "deployerKvAdmin": {
       "condition": "[not(empty(parameters('principalId')))]",
       "type": "Microsoft.Authorization/roleAssignments",
       "apiVersion": "2022-04-01",
@@ -98,9 +179,12 @@
         "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('keyVaultAdminRoleId'))]",
         "principalId": "[parameters('principalId')]",
         "principalType": "User"
-      }
+      },
+      "dependsOn": [
+        "keyVault"
+      ]
     },
-    {
+    "deployerCosmosRole": {
       "condition": "[not(empty(parameters('principalId')))]",
       "type": "Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments",
       "apiVersion": "2024-05-15",
@@ -109,9 +193,12 @@
         "roleDefinitionId": "[format('{0}/sqlRoleDefinitions/{1}', resourceId('Microsoft.DocumentDB/databaseAccounts', variables('cosmosAccountName')), variables('cosmosDbDataContributorRoleId'))]",
         "principalId": "[parameters('principalId')]",
         "scope": "[resourceId('Microsoft.DocumentDB/databaseAccounts', variables('cosmosAccountName'))]"
-      }
+      },
+      "dependsOn": [
+        "cosmosDb"
+      ]
     },
-    {
+    "monitoring": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "monitoring-deploy",
@@ -140,8 +227,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "9936741624227097963"
+              "version": "0.50.24.23643",
+              "templateHash": "3745208775779142519"
             }
           },
           "parameters": {
@@ -3866,7 +3953,7 @@
         }
       }
     },
-    {
+    "keyVault": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "key-vault-deploy",
@@ -3886,7 +3973,7 @@
             "value": "[variables('tags')]"
           },
           "logAnalyticsWorkspaceResourceId": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring-deploy'), '2025-04-01').outputs.logAnalyticsResourceId.value]"
+            "value": "[reference('monitoring').outputs.logAnalyticsResourceId.value]"
           }
         },
         "template": {
@@ -3895,8 +3982,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "3280259775427389687"
+              "version": "0.50.24.23643",
+              "templateHash": "4034582668040347078"
             }
           },
           "parameters": {
@@ -7177,10 +7264,10 @@
         }
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'monitoring-deploy')]"
+        "monitoring"
       ]
     },
-    {
+    "aiLanguage": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "ai-language-deploy",
@@ -7199,11 +7286,8 @@
           "tags": {
             "value": "[variables('tags')]"
           },
-          "keyVaultName": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault-deploy'), '2025-04-01').outputs.resourceName.value]"
-          },
           "logAnalyticsWorkspaceResourceId": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring-deploy'), '2025-04-01').outputs.logAnalyticsResourceId.value]"
+            "value": "[reference('monitoring').outputs.logAnalyticsResourceId.value]"
           }
         },
         "template": {
@@ -7212,8 +7296,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "15265392656394964526"
+              "version": "0.50.24.23643",
+              "templateHash": "7910139250640513010"
             }
           },
           "parameters": {
@@ -7233,12 +7317,6 @@
               "type": "object",
               "metadata": {
                 "description": "Resource tags"
-              }
-            },
-            "keyVaultName": {
-              "type": "string",
-              "metadata": {
-                "description": "Key Vault name where the AI Language key will be stored"
               }
             },
             "logAnalyticsWorkspaceResourceId": {
@@ -7265,6 +7343,7 @@
               "properties": {
                 "customSubDomainName": "[parameters('name')]",
                 "publicNetworkAccess": "Enabled",
+                "disableLocalAuth": true,
                 "networkAcls": {
                   "defaultAction": "Allow"
                 }
@@ -7289,17 +7368,6 @@
                     "enabled": true
                   }
                 ]
-              },
-              "dependsOn": [
-                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('name'))]"
-              ]
-            },
-            {
-              "type": "Microsoft.KeyVault/vaults/secrets",
-              "apiVersion": "2023-07-01",
-              "name": "[format('{0}/{1}', parameters('keyVaultName'), 'ai-language-key')]",
-              "properties": {
-                "value": "[listKeys(resourceId('Microsoft.CognitiveServices/accounts', parameters('name')), '2024-10-01').key1]"
               },
               "dependsOn": [
                 "[resourceId('Microsoft.CognitiveServices/accounts', parameters('name'))]"
@@ -7339,11 +7407,10 @@
         }
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'key-vault-deploy')]",
-        "[resourceId('Microsoft.Resources/deployments', 'monitoring-deploy')]"
+        "monitoring"
       ]
     },
-    {
+    "aiTranslator": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "ai-translator-deploy",
@@ -7362,11 +7429,8 @@
           "tags": {
             "value": "[variables('tags')]"
           },
-          "keyVaultName": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault-deploy'), '2025-04-01').outputs.resourceName.value]"
-          },
           "logAnalyticsWorkspaceResourceId": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring-deploy'), '2025-04-01').outputs.logAnalyticsResourceId.value]"
+            "value": "[reference('monitoring').outputs.logAnalyticsResourceId.value]"
           }
         },
         "template": {
@@ -7375,8 +7439,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "8308946276558416261"
+              "version": "0.50.24.23643",
+              "templateHash": "7703668864784880093"
             }
           },
           "parameters": {
@@ -7396,12 +7460,6 @@
               "type": "object",
               "metadata": {
                 "description": "Resource tags"
-              }
-            },
-            "keyVaultName": {
-              "type": "string",
-              "metadata": {
-                "description": "Key Vault name where the Translator key will be stored"
               }
             },
             "logAnalyticsWorkspaceResourceId": {
@@ -7428,6 +7486,7 @@
               "properties": {
                 "customSubDomainName": "[parameters('name')]",
                 "publicNetworkAccess": "Enabled",
+                "disableLocalAuth": true,
                 "networkAcls": {
                   "defaultAction": "Allow"
                 }
@@ -7452,17 +7511,6 @@
                     "enabled": true
                   }
                 ]
-              },
-              "dependsOn": [
-                "[resourceId('Microsoft.CognitiveServices/accounts', parameters('name'))]"
-              ]
-            },
-            {
-              "type": "Microsoft.KeyVault/vaults/secrets",
-              "apiVersion": "2023-07-01",
-              "name": "[format('{0}/{1}', parameters('keyVaultName'), 'ai-translator-key')]",
-              "properties": {
-                "value": "[listKeys(resourceId('Microsoft.CognitiveServices/accounts', parameters('name')), '2024-10-01').key1]"
               },
               "dependsOn": [
                 "[resourceId('Microsoft.CognitiveServices/accounts', parameters('name'))]"
@@ -7502,11 +7550,10 @@
         }
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'key-vault-deploy')]",
-        "[resourceId('Microsoft.Resources/deployments', 'monitoring-deploy')]"
+        "monitoring"
       ]
     },
-    {
+    "cosmosDb": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "cosmos-db-deploy",
@@ -7529,7 +7576,7 @@
             "value": "[variables('tags')]"
           },
           "logAnalyticsWorkspaceResourceId": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring-deploy'), '2025-04-01').outputs.logAnalyticsResourceId.value]"
+            "value": "[reference('monitoring').outputs.logAnalyticsResourceId.value]"
           }
         },
         "template": {
@@ -7538,8 +7585,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "8739587326182225662"
+              "version": "0.50.24.23643",
+              "templateHash": "7115093773265108754"
             }
           },
           "parameters": {
@@ -7602,6 +7649,13 @@
                         "isZoneRedundant": false
                       }
                     ]
+                  },
+                  "networkRestrictions": {
+                    "value": {
+                      "publicNetworkAccess": "Enabled",
+                      "ipRules": [],
+                      "virtualNetworkRules": []
+                    }
                   },
                   "capabilitiesToAdd": {
                     "value": [
@@ -11418,10 +11472,10 @@
         }
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'monitoring-deploy')]"
+        "monitoring"
       ]
     },
-    {
+    "appService": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
       "name": "app-service-deploy",
@@ -11444,25 +11498,25 @@
             "value": "[variables('tags')]"
           },
           "appInsightsConnectionString": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring-deploy'), '2025-04-01').outputs.appInsightsConnectionString.value]"
+            "value": "[reference('monitoring').outputs.appInsightsConnectionString.value]"
           },
           "keyVaultUri": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault-deploy'), '2025-04-01').outputs.vaultUri.value]"
+            "value": "[reference('keyVault').outputs.vaultUri.value]"
           },
           "cosmosEndpoint": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'cosmos-db-deploy'), '2025-04-01').outputs.endpoint.value]"
+            "value": "[reference('cosmosDb').outputs.endpoint.value]"
           },
           "cosmosDatabaseName": {
             "value": "[variables('cosmosDatabaseName')]"
           },
           "aiLanguageEndpoint": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'ai-language-deploy'), '2025-04-01').outputs.endpoint.value]"
+            "value": "[reference('aiLanguage').outputs.endpoint.value]"
           },
           "aiTranslatorEndpoint": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'ai-translator-deploy'), '2025-04-01').outputs.endpoint.value]"
+            "value": "[reference('aiTranslator').outputs.endpoint.value]"
           },
           "logAnalyticsWorkspaceResourceId": {
-            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring-deploy'), '2025-04-01').outputs.logAnalyticsResourceId.value]"
+            "value": "[reference('monitoring').outputs.logAnalyticsResourceId.value]"
           }
         },
         "template": {
@@ -11471,8 +11525,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.41.2.15936",
-              "templateHash": "16827071048434202014"
+              "version": "0.50.24.23643",
+              "templateHash": "10058081200175659400"
             }
           },
           "parameters": {
@@ -12105,7 +12159,7 @@
                     "value": "[parameters('location')]"
                   },
                   "tags": {
-                    "value": "[parameters('tags')]"
+                    "value": "[union(parameters('tags'), createObject('azd-service-name', 'web'))]"
                   },
                   "kind": {
                     "value": "app,linux"
@@ -17407,35 +17461,35 @@
         }
       },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/deployments', 'ai-language-deploy')]",
-        "[resourceId('Microsoft.Resources/deployments', 'ai-translator-deploy')]",
-        "[resourceId('Microsoft.Resources/deployments', 'cosmos-db-deploy')]",
-        "[resourceId('Microsoft.Resources/deployments', 'key-vault-deploy')]",
-        "[resourceId('Microsoft.Resources/deployments', 'monitoring-deploy')]"
+        "aiLanguage",
+        "aiTranslator",
+        "cosmosDb",
+        "keyVault",
+        "monitoring"
       ]
     }
-  ],
+  },
   "outputs": {
     "appServiceUrl": {
       "type": "string",
       "metadata": {
         "description": "App Service default hostname"
       },
-      "value": "[format('https://{0}', reference(resourceId('Microsoft.Resources/deployments', 'app-service-deploy'), '2025-04-01').outputs.defaultHostname.value)]"
+      "value": "[format('https://{0}', reference('appService').outputs.defaultHostname.value)]"
     },
     "appServiceName": {
       "type": "string",
       "metadata": {
         "description": "App Service name"
       },
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'app-service-deploy'), '2025-04-01').outputs.resourceName.value]"
+      "value": "[reference('appService').outputs.resourceName.value]"
     },
     "cosmosEndpoint": {
       "type": "string",
       "metadata": {
         "description": "Cosmos DB endpoint"
       },
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'cosmos-db-deploy'), '2025-04-01').outputs.endpoint.value]"
+      "value": "[reference('cosmosDb').outputs.endpoint.value]"
     },
     "cosmosDatabaseName": {
       "type": "string",
@@ -17449,42 +17503,42 @@
       "metadata": {
         "description": "Key Vault name"
       },
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault-deploy'), '2025-04-01').outputs.resourceName.value]"
+      "value": "[reference('keyVault').outputs.resourceName.value]"
     },
     "keyVaultUri": {
       "type": "string",
       "metadata": {
         "description": "Key Vault URI"
       },
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'key-vault-deploy'), '2025-04-01').outputs.vaultUri.value]"
+      "value": "[reference('keyVault').outputs.vaultUri.value]"
     },
     "aiLanguageEndpoint": {
       "type": "string",
       "metadata": {
         "description": "AI Language endpoint"
       },
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'ai-language-deploy'), '2025-04-01').outputs.endpoint.value]"
+      "value": "[reference('aiLanguage').outputs.endpoint.value]"
     },
     "aiTranslatorEndpoint": {
       "type": "string",
       "metadata": {
         "description": "AI Translator endpoint"
       },
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'ai-translator-deploy'), '2025-04-01').outputs.endpoint.value]"
+      "value": "[reference('aiTranslator').outputs.endpoint.value]"
     },
     "logAnalyticsName": {
       "type": "string",
       "metadata": {
         "description": "Log Analytics workspace name"
       },
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring-deploy'), '2025-04-01').outputs.logAnalyticsName.value]"
+      "value": "[reference('monitoring').outputs.logAnalyticsName.value]"
     },
     "appInsightsName": {
       "type": "string",
       "metadata": {
         "description": "Application Insights name"
       },
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'monitoring-deploy'), '2025-04-01').outputs.appInsightsName.value]"
+      "value": "[reference('monitoring').outputs.appInsightsName.value]"
     }
   }
 }
